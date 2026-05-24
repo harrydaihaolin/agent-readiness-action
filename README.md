@@ -43,7 +43,7 @@ jobs:
 | `baseline` | (none) | Path to a previous `run.json` to score the diff against. |
 | `path` | `.` | Repo path to scan. |
 | `python-version` | `3.11` | Python version installed for the scanner. |
-| `agent-readiness-version` | (latest) | Pin a specific `agent-readiness` PyPI version. |
+| `agent-readiness-version` | `>=1.1,<2` | PEP 440 specifier for the `agent-readiness` PyPI release. Bare versions (e.g. `1.1.5`) are treated as exact pins; operator specifiers (e.g. `>=1.1,<2`, `~=1.1.0`) are passed through. Set to an empty string to opt out and install latest. |
 | `upload-sarif` | `true` | When `sarif: true`, also upload via `github/codeql-action/upload-sarif`. |
 
 ## Outputs
