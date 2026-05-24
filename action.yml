@@ -1,5 +1,5 @@
 name: 'Agent Readiness'
-description: 'Score how AI-agent-ready your repo is across cognitive load, feedback, flow, and safety pillars.'
+description: 'Score how AI-agent-ready your repo is across cognitive load, feedback, flow, safety, and ontology pillars.'
 author: 'agent-readiness contributors'
 branding:
   icon: 'check-circle'
@@ -31,9 +31,9 @@ inputs:
     required: false
     default: '3.11'
   agent-readiness-version:
-    description: 'Pin a specific agent-readiness release (default: latest from PyPI).'
+    description: 'PEP 440 version specifier for agent-readiness. Bare versions (e.g. "1.1.5") get an "==" prefix; specifiers with operators (e.g. ">=1.1,<2") are passed through. Default is a pinned major range.'
     required: false
-    default: ''
+    default: '>=1.1,<2'
   upload-sarif:
     description: 'When sarif=true, also upload findings.sarif to GitHub code-scanning.'
     required: false
@@ -51,19 +51,26 @@ runs:
   using: 'composite'
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # pin to v6
       with:
         python-version: ${{ inputs.python-version }}
         cache: pip
 
     - name: Install agent-readiness
       shell: bash
+      env:
+        AR_VERSION: ${{ inputs.agent-readiness-version }}
       run: |
         set -euo pipefail
-        if [ -n "${{ inputs.agent-readiness-version }}" ]; then
-          pip install --upgrade "agent-readiness==${{ inputs.agent-readiness-version }}"
-        else
+        if [ -z "${AR_VERSION}" ]; then
+          # Empty input: caller explicitly opted out of pinning.
           pip install --upgrade agent-readiness
+        elif [[ "${AR_VERSION}" =~ ^[0-9] ]]; then
+          # Bare version like "1.1.5" -> exact pin.
+          pip install --upgrade "agent-readiness==${AR_VERSION}"
+        else
+          # Specifier like ">=1.1,<2" -> pass through.
+          pip install --upgrade "agent-readiness${AR_VERSION}"
         fi
         agent-readiness --version
 
@@ -104,6 +111,6 @@ runs:
 
     - name: Upload SARIF
       if: ${{ inputs.sarif == 'true' && inputs.upload-sarif == 'true' }}
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@ed410739ba306e4ebe5e123421a6bd694e494a2b # pin to v4
       with:
         sarif_file: findings.sarif
