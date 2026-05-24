@@ -11,6 +11,10 @@ project is a single `action.yml` plus docs and a smoke test.
 | Test the action locally with `act` | `make test` |
 | Validate composite action shape | `actionlint action.yml` |
 
+## CI and the feedback loop
+
+**CI is part of the feedback loop.** After you push or update a PR, **monitor GitHub Actions / workflow runs and check results**. When **CI fails**, read the logs, **fix the root cause**, and push follow-up commits. Do not stop while checks are red or ignore failing workflows.
+
 ## Do-not-touch
 
 - The `v1` floating tag is repointed by `release.yml` on every minor/patch
